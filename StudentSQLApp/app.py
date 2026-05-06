@@ -3,22 +3,23 @@ import pyodbc
 
 app = Flask(__name__)
 
-# 连接你的 SQL Server（已适配你的环境）
-conn = pyodbc.connect(
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=(local);"
-    "DATABASE=StudentDB;"
-    "Trusted_Connection=yes;"
-)
+# 请替换为你自己的 SQL Server 连接信息
+SQL_SERVER = "(local)"  # 你的服务器名
+SQL_DATABASE = "StudentDB"
+# -------------------------------------------------------------------------
 
-# 首页：显示所有学生
-@app.route('/')
-def index():
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM Students")
-    students = cursor.fetchall()
-    return render_template('index.html', students=students)
-
+# 安全连接数据库（加异常处理，方便排错）
+try:
+    conn = pyodbc.connect(
+        "DRIVER={ODBC Driver 17 for SQL Server};"
+        f"SERVER={SQL_SERVER};"
+        f"DATABASE={SQL_DATABASE};"
+        "Trusted_Connection=yes;"
+    )
+    print("✅ 数据库连接成功！")
+except Exception as e:
+    print(f"❌ 数据库连接失败：{e}")
+    print("请检查：1. SQL Server 是否运行 2. 连接配置是否正确 3. ODBC Driver 17 是否安装")
 # 添加学生
 @app.route('/add', methods=['POST'])
 def add():
